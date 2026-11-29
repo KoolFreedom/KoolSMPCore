@@ -1,35 +1,17 @@
 package eu.koolfreedom.listener.impl;
 
-import eu.koolfreedom.banning.Ban;
-import eu.koolfreedom.command.impl.DoomCommand;
-import eu.koolfreedom.command.impl.SmiteCommand;
-import eu.koolfreedom.config.ConfigEntry;
 import eu.koolfreedom.listener.KoolListener;
-import eu.koolfreedom.util.FLog;
-import eu.koolfreedom.punishment.Punishment;
-import eu.koolfreedom.util.FUtil;
-import eu.koolfreedom.util.TimeOffset;
 import io.papermc.paper.event.player.AsyncChatEvent;
-import lombok.Getter;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
-import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
-import org.apache.commons.lang3.StringUtils;
 import org.bukkit.Bukkit;
-import org.bukkit.OfflinePlayer;
 import org.bukkit.Sound;
-import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
-import org.bukkit.event.player.AsyncPlayerChatEvent;
-import org.bukkit.event.player.PlayerCommandPreprocessEvent;
-import org.bukkit.event.player.PlayerKickEvent;
-
 import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import java.util.regex.PatternSyntaxException;
 
 public class ChatListener extends KoolListener
 {

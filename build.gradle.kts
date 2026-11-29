@@ -48,7 +48,7 @@ dependencies {
     // Utilities
     implementation("org.apache.commons:commons-lang3:3.18.0")
     implementation("org.xerial:sqlite-jdbc:3.50.3.0")
-    implementation("org.projectlombok:lombok:1.18.46")
+    compileOnly("org.projectlombok:lombok:1.18.46")
     annotationProcessor("org.projectlombok:lombok:1.18.46")
     implementation("org.reflections:reflections:0.10.2")
 
@@ -117,6 +117,25 @@ tasks {
         relocate("org.bstats", "eu.koolfreedom.libs.bstats")
         relocate("org.reflections", "eu.koolfreedom.libs.reflections")
         relocate("javassist", "eu.koolfreedom.libs.javassist")
+
+        // surely there is a much better way of doing this.
+        // this prevents SQLite from inflating KoolSMPCore.jar's file size to <20 MB
+        exclude(
+            "org/sqlite/native/FreeBSD/**",
+            "org/sqlite/native/Linux-Android/**",
+            "org/sqlite/native/Linux-Musl/**",
+            "org/sqlite/native/Mac/**",
+            "org/sqlite/native/Windows/aarch64/**",
+            "org/sqlite/native/Windows/armv7/**",
+            "org/sqlite/native/Windows/x86/**",
+            "org/sqlite/native/Linux/arm/**",
+            "org/sqlite/native/Linux/armv6/**",
+            "org/sqlite/native/Linux/armv7/**",
+            "org/sqlite/native/Linux/ppc64/**",
+            "org/sqlite/native/Linux/riscv64/**",
+            "org/sqlite/native/Linux/x86/**"
+        )
+
         finalizedBy("incrementBuildNumber")
     }
 
