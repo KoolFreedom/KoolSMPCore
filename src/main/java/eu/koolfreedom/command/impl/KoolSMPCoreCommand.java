@@ -23,8 +23,8 @@ public class KoolSMPCoreCommand extends KoolCommand
                     BuildProperties build = plugin.getBuildMeta();
                     msg(sender(ctx),
                             """
-                            <gold>KoolSMPCore <dark_gray>• <white>The core of the KoolFreedom SMP
-                            <gray>Version: <white><version>.<number>
+                            <gold>KoolSMPCore <dark_gray>• <gray>The core of the KoolFreedom SMP
+                            <gray>Version: <white><version> (<number>)
                             <gray>Author(s): <white><authors>
                             <gray>Contributors: <white><contributors>
                             <gray>Compiled at: <white><date></white> by <white><builder>
