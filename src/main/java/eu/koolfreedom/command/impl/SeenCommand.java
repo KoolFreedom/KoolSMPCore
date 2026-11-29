@@ -86,7 +86,7 @@ public class SeenCommand extends KoolCommand
                 Placeholder.unparsed("first", firstStr));
         msg(sender, "<gray>Last Seen: <red><last>",
                 Placeholder.unparsed("last", lastStr));
-        msg(sender, "<gray>Playtime: <red><playtime",
+        msg(sender, "<gray>Playtime: <red><playtime>",
                 Placeholder.unparsed("playtime", playStr));
 
         String ip = forcedIp != null ? forcedIp : plugin.getAltManager().getLastIP(uuid).orElse("Cannot find IP");
