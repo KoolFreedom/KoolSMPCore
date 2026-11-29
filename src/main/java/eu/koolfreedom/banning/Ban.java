@@ -5,6 +5,8 @@ import eu.koolfreedom.util.FUtil;
 import lombok.Builder;
 import lombok.Getter;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.format.TextDecoration;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
@@ -99,26 +101,35 @@ public class Ban
 
 	public Component getKickMessage()
 	{
-		StringBuilder msg = new StringBuilder("<red>You are banned from this server.");
-		if (by != null && !by.isBlank())
-			msg.append("<newline>Banned by: <yellow><by></yellow>");
-		if (reason != null && !reason.isBlank())
-			msg.append("<newline>Reason: <yellow><reason></yellow>");
-		if (canExpire())
-			msg.append("<newline>Expires: <yellow><expires></yellow>");
+		final Component DIVIDER = Component.text("                                        ", NamedTextColor.DARK_GRAY, TextDecoration.STRIKETHROUGH);
+		final String appealUrl;
 		if (expires == Long.MAX_VALUE)
-			msg.append("<newline><red>You can appeal at <yellow>")
-					.append(ConfigEntry.SERVER_PERMBAN_APPEAL_URL.getString())
-					.append("</yellow>");
+		{
+			appealUrl = ConfigEntry.SERVER_PERMBAN_APPEAL_URL.getString();
+		}
 		else
-			msg.append("<newline><red>You can appeal at <yellow>")
-					.append(ConfigEntry.SERVER_APPEAL_URL.getString())
-					.append("</yellow>");
+		{
+			appealUrl = ConfigEntry.SERVER_APPEAL_URL.getString();
+		}
 
-		return FUtil.miniMessage(msg.toString(),
-				Placeholder.unparsed("expires", EXPIRATION_FORMAT.format(
+		return FUtil.miniMessage(
+				"""
+				<divider>
+				<newline>
+				<gray>You are banned from this server.
+				<gray>Banned by: <white><executor>
+				<gray>Reason: <white><reason>
+				<gray>Expires: <white><expiry>
+				<gray>You can appeal at: <white><appeal>
+				<newline>
+				<divider>
+				""",
+				Placeholder.component("divider", DIVIDER),
+				Placeholder.unparsed("executor", by != null ? by.trim() : ""),
+				Placeholder.unparsed("reason", reason != null ? reason.trim() : "No reason provided"),
+				Placeholder.unparsed("expiry", EXPIRATION_FORMAT.format(
 						ZonedDateTime.ofInstant(Instant.ofEpochMilli(expires), ZoneId.systemDefault()))),
-				Placeholder.unparsed("reason", reason != null ? reason.trim() : ""),
-				Placeholder.unparsed("by", by != null ? by.trim() : ""));
+				Placeholder.unparsed("appeal", appealUrl)
+		);
 	}
 }
