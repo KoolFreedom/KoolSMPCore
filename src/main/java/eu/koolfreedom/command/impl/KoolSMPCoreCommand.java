@@ -56,6 +56,24 @@ public class KoolSMPCoreCommand extends KoolCommand
                     {
                         FLog.error("Could not reload configuration", e);
                     }
+                })))
+                .then(literal("update").executes(executes(ctx ->
+                {
+                    if (!sender(ctx).hasPermission("kfc.update"))
+                    {
+                        msg(sender(ctx), noPermission);
+                        return;
+                    }
+
+                    try
+                    {
+                        plugin.getUpdateChecker().checkAndUpdate(sender(ctx));
+                    }
+                    catch (Exception e)
+                    {
+                        msg(sender(ctx), "<red>Could not run the update checker! If this error persists after multiple attempts, manually download the new update.");
+                        FLog.error("Could not perform update", e);
+                    }
                 })));
     }
 }
