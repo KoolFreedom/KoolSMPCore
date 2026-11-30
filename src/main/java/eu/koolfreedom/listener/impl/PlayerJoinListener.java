@@ -48,20 +48,20 @@ public class PlayerJoinListener extends KoolListener
                 if (data.isFrozen())
                 {
                     freezeManager.freeze(player);
-                    player.sendMessage(FUtil.miniMessage(
+                    player.sendMessage(mmDeserialize(
                             "<#CCBBF0>Just because you re-logged, doesn't mean you're safe."));
                 }
 
                 if (data.isMuted())
-                    player.sendMessage(FUtil.miniMessage("<#678580>You are still muted."));
+                    player.sendMessage(mmDeserialize("<#678580>You are still muted."));
 
                 if (data.isCommandsBlocked())
-                    player.sendMessage(FUtil.miniMessage("<#678580>Your commands are still blocked."));
+                    player.sendMessage(mmDeserialize("<#678580>Your commands are still blocked."));
 
                 if (data.isLockedUp())
                 {
                     lockupManager.lock(player);
-                    player.sendMessage(FUtil.miniMessage(
+                    player.sendMessage(mmDeserialize(
                             "<#CCBBF0>Just because you re-logged doesn't mean you're safe!"));
                 }
             }
@@ -78,7 +78,6 @@ public class PlayerJoinListener extends KoolListener
                             + "<gray>-</gray> <#9fffea>" + player.getName()
                             + "</#9fffea> <gray>shares an IP with</gray> "
                             + "<#aaff80>" + altCount + "</#aaff80> <gray>other account(s).</gray>");
-            FLog.info("[Alt Alert] " + player.getName() + " shares an IP with " + altCount + " other account(s).");
         }
     }
 }

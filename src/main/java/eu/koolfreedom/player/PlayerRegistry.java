@@ -54,7 +54,6 @@ public class PlayerRegistry extends KoolListener
             KoolSMPCore.getInstance().getDataFolder().mkdirs();
             String path = KoolSMPCore.getInstance().getDataFolder().getAbsolutePath() + "/koolsmpcore.db";
             connection = DriverManager.getConnection("jdbc:sqlite:" + path);
-            try (Statement s = connection.createStatement()) { s.execute("PRAGMA journal_mode=WAL"); }
             createTables();
             migrateLegacyFiles();
             FLog.info("SQLite database initialised at {}", path);
@@ -224,7 +223,6 @@ public class PlayerRegistry extends KoolListener
 
     public void clearCommandsBlocked()
     {
-        int count = countBooleanFieldSync("commands_blocked");
         getAll().forEach(data -> data.applyCommandsBlocked(false));
         updateAllFieldSync("commands_blocked", 0);
     }

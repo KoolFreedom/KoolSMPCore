@@ -3,7 +3,6 @@ package eu.koolfreedom.listener.impl;
 import eu.koolfreedom.listener.KoolListener;
 import eu.koolfreedom.util.FUtil;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.HumanEntity;
 import org.bukkit.entity.Player;
@@ -20,7 +19,7 @@ import java.util.UUID;
 
 public class LockupManager extends KoolListener
 {
-    private final Component lockupTitle = MiniMessage.miniMessage().deserialize("<red>You are locked up!");
+    private final Component lockupTitle = mmDeserialize("<red>You are locked up!");
 
     public boolean toggle(Player p)
     {
@@ -92,7 +91,7 @@ public class LockupManager extends KoolListener
         if (isLocked(e.getPlayer().getUniqueId()))
         {
             e.setCancelled(true);
-            e.getPlayer().sendMessage(FUtil.miniMessage("<red>You are locked‑up and cannot use commands."));
+            e.getPlayer().sendMessage(mmDeserialize("<red>You are locked‑up and cannot use commands."));
         }
     }
 
@@ -103,7 +102,7 @@ public class LockupManager extends KoolListener
         if (isLocked(e.getPlayer().getUniqueId()))
         {
             e.setCancelled(true);
-            e.getPlayer().sendMessage(FUtil.miniMessage("<red>You are locked-up and cannot chat."));
+            e.getPlayer().sendMessage(mmDeserialize("<red>You are locked-up and cannot chat."));
         }
     }
 

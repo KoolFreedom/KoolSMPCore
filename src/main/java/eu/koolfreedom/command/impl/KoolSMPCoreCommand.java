@@ -19,12 +19,22 @@ public class KoolSMPCoreCommand extends KoolCommand
         root.executes(executes(ctx ->
                 {
                     final String authors = String.join(", ", plugin.getPluginMeta().getAuthors());
+                    final String contributors = String.join(", ", plugin.getPluginMeta().getContributors());
                     BuildProperties build = plugin.getBuildMeta();
-                    msg(sender(ctx), "<gradient:#38d6c8:#8eb8ff><bold>KoolSMPCore</bold></gradient> <dark_gray>•</dark_gray> <gray>Core plugin of KoolFreedom SMP");
-                    msg(sender(ctx), "<gray>Version <white>" + build.getVersion() + "." + build.getNumber());
-                    msg(sender(ctx), "<gray>Built <white>" + build.getDate() + " <dark_gray>by</dark_gray> <white>" + build.getAuthor());
-                    msg(sender(ctx), "<gray>Authors <white><authors>",
-                            Placeholder.unparsed("authors", authors));
+                    msg(sender(ctx),
+                            """
+                            <gold>KoolSMPCore <dark_gray>• <gray>The core of the KoolFreedom SMP
+                            <gray>Version: <white><version> (<number>)
+                            <gray>Author(s): <white><authors>
+                            <gray>Contributors: <white><contributors>
+                            <gray>Compiled at: <white><date></white> by <white><builder>
+                            """,
+                            Placeholder.unparsed("version", build.getVersion()),
+                            Placeholder.unparsed("number", build.getNumber()),
+                            Placeholder.unparsed("authors", authors),
+                            Placeholder.unparsed("contributors", contributors),
+                            Placeholder.unparsed("date", build.getDate()),
+                            Placeholder.unparsed("builder", build.getAuthor()));
                 }))
                 .then(literal("reload").executes(executes(ctx ->
                 {
@@ -38,13 +48,31 @@ public class KoolSMPCoreCommand extends KoolCommand
                     {
                         MainConfig.load();
                         plugin.getGroupManager().loadGroups();
-                        plugin.getChatListener().loadFilters();
+                        plugin.getTextFilterListener().loadFilters();
                         plugin.resetAnnouncer();
                         msg(sender(ctx), "<gray>Reloaded config");
                     }
                     catch (Exception e)
                     {
                         FLog.error("Could not reload configuration", e);
+                    }
+                })))
+                .then(literal("update").executes(executes(ctx ->
+                {
+                    if (!sender(ctx).hasPermission("kfc.update"))
+                    {
+                        msg(sender(ctx), noPermission);
+                        return;
+                    }
+
+                    try
+                    {
+                        plugin.getUpdateChecker().checkAndUpdate(sender(ctx));
+                    }
+                    catch (Exception e)
+                    {
+                        msg(sender(ctx), "<red>Could not run the update checker! If this error persists after multiple attempts, manually download the new update.");
+                        FLog.error("Could not perform update", e);
                     }
                 })));
     }
