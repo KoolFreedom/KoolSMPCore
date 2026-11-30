@@ -78,7 +78,6 @@ public class PlayerJoinListener extends KoolListener
                             + "<gray>-</gray> <#9fffea>" + player.getName()
                             + "</#9fffea> <gray>shares an IP with</gray> "
                             + "<#aaff80>" + altCount + "</#aaff80> <gray>other account(s).</gray>");
-            FLog.info("[Alt Alert] " + player.getName() + " shares an IP with " + altCount + " other account(s).");
         }
     }
 }

@@ -28,7 +28,7 @@ public class ReportCommand extends KoolCommand
 
     private void report(CommandSender sender, Player playerSender, String targetName, String reason)
     {
-        if (playerSender == null)
+        if (isConsole(sender))
         {
             msg(sender, playersOnly);
             return;

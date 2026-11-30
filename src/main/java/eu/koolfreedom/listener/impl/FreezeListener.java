@@ -15,9 +15,9 @@ public class FreezeListener extends KoolListener
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onPlayerMove(PlayerMoveEvent event)
     {
-        Player p  = event.getPlayer();
+        final Player player = event.getPlayer();
 
-        if(!(freezeManager.isFrozen(p)))
+        if (!(freezeManager.isFrozen(player)))
         {
             return; // not frozen
         }
@@ -27,8 +27,9 @@ public class FreezeListener extends KoolListener
         || event.getFrom().getBlockZ() != event.getTo().getBlockZ())
         {
             event.setCancelled(true); // hard cancel
-            p.setFallDistance(0); // avoid fall-damage stuffs
-            p.teleport(event.getFrom()); // rubber-band in case client desync
+            player.setFallDistance(0); // avoid fall-damage stuffs
+            player.teleport(event.getFrom()); // rubber-band in case client desync
+            player.sendMessage(mmDeserialize("<dark_aqua>You are frozen, you cannot move."));
         }
     }
 }
