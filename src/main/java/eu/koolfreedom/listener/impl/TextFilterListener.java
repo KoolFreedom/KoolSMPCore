@@ -58,19 +58,8 @@ public class TextFilterListener extends KoolListener
 
     private static void notifyAdmins(Component component)
     {
-        for (Player player : Bukkit.getOnlinePlayers())
-        {
-            if (!player.hasPermission("kfc.admin")) continue;
-
-            player.sendMessage(Component.newline()
-                    .append(Component.text("[", NamedTextColor.DARK_GRAY))
-                    .append(Component.text("KoolFreedom | Chat Filter", NamedTextColor.RED))
-                    .append(Component.text("] ", NamedTextColor.DARK_GRAY))
-                    .append(component)
-                    .appendNewline());
-        }
-
-        FLog.info(component);
+        FUtil.broadcast("kfc.admin", "<dark_gray>[<red>KoolSMPCore Text Filter</red>] <component>",
+                Placeholder.component("component", component));
     }
 
     @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
@@ -94,100 +83,195 @@ public class TextFilterListener extends KoolListener
     @EventHandler
     public void onSignEdit(SignChangeEvent event)
     {
-        final Player player = event.getPlayer();
-        for (Component line : event.lines())
+        if (ConfigEntry.CHAT_FILTER_ENABLED.getBoolean())
         {
-            final String text = FUtil.plainText(line);
-            getFilterEntryIfApplicable(player, text).ifPresent(filter ->
+            final Player player = event.getPlayer();
+            for (Component line : event.lines())
             {
-                if (filter.isCancel())
-                    event.setCancelled(true);
-
-                Bukkit.getScheduler().runTaskLater(plugin, () ->
+                final String text = FUtil.plainText(line);
+                getFilterEntryIfApplicable(player, text).ifPresent(filter ->
                 {
-                    switch (filter.getAction())
-                    {
-                        case DOOM:
-                        {
-                            // Only doom them if they are online, otherwise we just fall back to just banning them
-                            if (player.isOnline())
-                            {
-                                DoomCommand.eviscerate(player, Bukkit.getConsoleSender(), filter.getReason());
-                                notifyAdmins(mmDeserialize("<red>Player has triggered the sign filter | Content: '<message>'",
-                                        Placeholder.unparsed("message", text)));
-                                break;
-                            }
-                        }
-                        case SMITE:
-                        {
-                            if (player.isOnline())
-                            {
-                                SmiteCommand.zap(player, Bukkit.getConsoleSender(), filter.getReason());
-                                notifyAdmins(mmDeserialize("<red>Player has triggered the sign filter | Content: '<message>'",
-                                        Placeholder.unparsed("message", text)));
-                                break;
-                            }
-                        }
-                        case BAN:
-                        {
-                            final Ban ban = Ban.fromPlayer(player, "KoolSMPCore Text Filter", filter.getReason(), TimeOffset.getOffset("1d"));
-                            plugin.getBanManager().addBan(ban);
-                            plugin.getRecordKeeper().recordPunishment(Punishment.fromBan(ban));
-                            player.kick(ban.getKickMessage(), PlayerKickEvent.Cause.BANNED);
-                            Bukkit.getOnlinePlayers().stream().filter(suspect -> FUtil.getIp(player).equalsIgnoreCase(FUtil.getIp(player))).forEach(suspect ->
-                                    player.kick(ban.getKickMessage()));
-                            notifyAdmins(mmDeserialize("<red>Player has triggered the sign filter | Content: '<message>'",
-                                    Placeholder.unparsed("message", text)));
-                            break;
-                        }
-                        case LOG:
-                        {
-                            FLog.warning(filter.getReason(), player.getName(), text);
-                            notifyAdmins(mmDeserialize("<red>Player has triggered the sign filter | Content: '<message>'",
-                                    Placeholder.unparsed("message", text)));
-                            break;
-                        }
-                        case MUTE:
-                        {
-                            MuteManager muteManager = plugin.getMuteManager();
+                    if (filter.isCancel())
+                        event.setCancelled(true);
 
-                            if (!muteManager.isMuted(player))
-                            {
-                                muteManager.mute(player);
-                                FUtil.staffAction(Bukkit.getConsoleSender(), "Muted <player>",
-                                        Placeholder.unparsed("player", player.getName()));
-                                plugin.getRecordKeeper().recordPunishment(Punishment.builder()
-                                        .uuid(player.getUniqueId())
-                                        .name(player.getName())
-                                        .ip(player.isOnline() ? FUtil.getIp(player) : null)
-                                        .by(Bukkit.getConsoleSender().getName())
-                                        .type("MUTE")
-                                        .build());
-                            }
-                            notifyAdmins(mmDeserialize("<red>Player has triggered the command filter | Content: '<message>'",
-                                    Placeholder.unparsed("message", text)));
-                        }
-                        default:
+                    Bukkit.getScheduler().runTaskLater(plugin, () ->
+                    {
+                        switch (filter.getAction())
                         {
-                            // Do nothing
+                            case DOOM:
+                            {
+                                // Only doom them if they are online, otherwise we just fall back to just banning them
+                                if (player.isOnline())
+                                {
+                                    DoomCommand.eviscerate(player, Bukkit.getConsoleSender(), filter.getReason());
+                                    notifyAdmins(mmDeserialize("<red>Player has triggered the sign filter | Content: '<message>'",
+                                            Placeholder.unparsed("message", text)));
+                                    break;
+                                }
+                            }
+                            case SMITE:
+                            {
+                                if (player.isOnline())
+                                {
+                                    SmiteCommand.zap(player, Bukkit.getConsoleSender(), filter.getReason());
+                                    notifyAdmins(mmDeserialize("<red>Player has triggered the sign filter | Content: '<message>'",
+                                            Placeholder.unparsed("message", text)));
+                                    break;
+                                }
+                            }
+                            case BAN:
+                            {
+                                final Ban ban = Ban.fromPlayer(player, "KoolSMPCore Text Filter", filter.getReason(), TimeOffset.getOffset("1d"));
+                                plugin.getBanManager().addBan(ban);
+                                plugin.getRecordKeeper().recordPunishment(Punishment.fromBan(ban));
+                                player.kick(ban.getKickMessage(), PlayerKickEvent.Cause.BANNED);
+                                Bukkit.getOnlinePlayers().stream().filter(suspect -> FUtil.getIp(player).equalsIgnoreCase(FUtil.getIp(player))).forEach(suspect ->
+                                        player.kick(ban.getKickMessage()));
+                                notifyAdmins(mmDeserialize("<red>Player has triggered the sign filter | Content: '<message>'",
+                                        Placeholder.unparsed("message", text)));
+                                break;
+                            }
+                            case LOG:
+                            {
+                                FLog.warning(filter.getReason(), player.getName(), text);
+                                notifyAdmins(mmDeserialize("<red>Player has triggered the sign filter | Content: '<message>'",
+                                        Placeholder.unparsed("message", text)));
+                                break;
+                            }
+                            case MUTE:
+                            {
+                                MuteManager muteManager = plugin.getMuteManager();
+
+                                if (!muteManager.isMuted(player))
+                                {
+                                    muteManager.mute(player);
+                                    FUtil.staffAction(Bukkit.getConsoleSender(), "Muted <player>",
+                                            Placeholder.unparsed("player", player.getName()));
+                                    plugin.getRecordKeeper().recordPunishment(Punishment.builder()
+                                            .uuid(player.getUniqueId())
+                                            .name(player.getName())
+                                            .ip(player.isOnline() ? FUtil.getIp(player) : null)
+                                            .by(Bukkit.getConsoleSender().getName())
+                                            .type("MUTE")
+                                            .build());
+                                }
+                                notifyAdmins(mmDeserialize("<red>Player has triggered the command filter | Content: '<message>'",
+                                        Placeholder.unparsed("message", text)));
+                            }
+                            default:
+                            {
+                                // Do nothing
+                            }
                         }
-                    }
-                }, filter.getDelay());
-            });
+                    }, filter.getDelay());
+                });
+            }
         }
     }
 
     @EventHandler
     public void onPlayerBookEdit(PlayerEditBookEvent event)
     {
-        final Player player = event.getPlayer();
-        for (Component page : event.getNewBookMeta().pages())
+        if (ConfigEntry.CHAT_FILTER_ENABLED.getBoolean())
         {
-            final String text = FUtil.plainText(page);
-            getFilterEntryIfApplicable(player, text).ifPresent(filter ->
+            final Player player = event.getPlayer();
+            for (Component page : event.getNewBookMeta().pages())
+            {
+                final String text = FUtil.plainText(page);
+                getFilterEntryIfApplicable(player, text).ifPresent(filter ->
+                {
+                    if (filter.isCancel())
+                        event.setCancelled(true);
+
+                    Bukkit.getScheduler().runTaskLater(plugin, () ->
+                    {
+                        switch (filter.getAction())
+                        {
+                            case DOOM:
+                            {
+                                // Only doom them if they are online, otherwise we just fall back to just banning them
+                                if (player.isOnline())
+                                {
+                                    DoomCommand.eviscerate(player, Bukkit.getConsoleSender(), filter.getReason());
+                                    notifyAdmins(mmDeserialize("<red>Player has triggered the book filter | Content: '<message>'",
+                                            Placeholder.unparsed("message", text)));
+                                    break;
+                                }
+                            }
+                            case SMITE:
+                            {
+                                if (player.isOnline())
+                                {
+                                    SmiteCommand.zap(player, Bukkit.getConsoleSender(), filter.getReason());
+                                    notifyAdmins(mmDeserialize("<red>Player has triggered the book filter | Content: '<message>'",
+                                            Placeholder.unparsed("message", text)));
+                                    break;
+                                }
+                            }
+                            case BAN:
+                            {
+                                final Ban ban = Ban.fromPlayer(player, "KoolSMPCore Text Filter", filter.getReason(), TimeOffset.getOffset("1d"));
+                                plugin.getBanManager().addBan(ban);
+                                plugin.getRecordKeeper().recordPunishment(Punishment.fromBan(ban));
+                                player.kick(ban.getKickMessage(), PlayerKickEvent.Cause.BANNED);
+                                Bukkit.getOnlinePlayers().stream().filter(suspect -> FUtil.getIp(player).equalsIgnoreCase(FUtil.getIp(player))).forEach(suspect ->
+                                        player.kick(ban.getKickMessage()));
+                                notifyAdmins(mmDeserialize("<red>Player has triggered the book filter | Content: '<message>'",
+                                        Placeholder.unparsed("message", text)));
+                                break;
+                            }
+                            case LOG:
+                            {
+                                FLog.warning(filter.getReason(), player.getName(), text);
+                                notifyAdmins(mmDeserialize("<red>Player has triggered the book filter | Content: '<message>'",
+                                        Placeholder.unparsed("message", text)));
+                                break;
+                            }
+                            case MUTE:
+                            {
+                                MuteManager muteManager = plugin.getMuteManager();
+
+                                if (!muteManager.isMuted(player))
+                                {
+                                    muteManager.mute(player);
+                                    FUtil.staffAction(Bukkit.getConsoleSender(), "Muted <player>",
+                                            Placeholder.unparsed("player", player.getName()));
+                                    plugin.getRecordKeeper().recordPunishment(Punishment.builder()
+                                            .uuid(player.getUniqueId())
+                                            .name(player.getName())
+                                            .ip(player.isOnline() ? FUtil.getIp(player) : null)
+                                            .by(Bukkit.getConsoleSender().getName())
+                                            .type("MUTE")
+                                            .build());
+                                }
+                                notifyAdmins(mmDeserialize("<red>Player has triggered the book filter | Content: '<message>'",
+                                        Placeholder.unparsed("message", text)));
+                            }
+                            default:
+                            {
+                                // Do nothing
+                            }
+                        }
+                    }, filter.getDelay());
+                });
+            }
+        }
+    }
+
+    @EventHandler
+    public void onAnvilPrepare(PrepareAnvilEvent event)
+    {
+        if (ConfigEntry.CHAT_FILTER_ENABLED.getBoolean())
+        {
+            if (!(event.getView().getPlayer() instanceof Player player)) return;
+            if (event.getResult() == null || !event.getResult().hasItemMeta()) return;
+            if (!event.getResult().getItemMeta().hasDisplayName()) return;
+
+            final String name = FUtil.plainText(event.getResult().getItemMeta().displayName());
+            getFilterEntryIfApplicable(player, name).ifPresent(filter ->
             {
                 if (filter.isCancel())
-                    event.setCancelled(true);
+                    event.setResult(null);
 
                 Bukkit.getScheduler().runTaskLater(plugin, () ->
                 {
@@ -199,8 +283,8 @@ public class TextFilterListener extends KoolListener
                             if (player.isOnline())
                             {
                                 DoomCommand.eviscerate(player, Bukkit.getConsoleSender(), filter.getReason());
-                                notifyAdmins(mmDeserialize("<red>Player has triggered the book filter | Content: '<message>'",
-                                        Placeholder.unparsed("message", text)));
+                                notifyAdmins(mmDeserialize("<red>Player has triggered the anvil filter | Content: '<message>'",
+                                        Placeholder.unparsed("message", name)));
                                 break;
                             }
                         }
@@ -209,8 +293,8 @@ public class TextFilterListener extends KoolListener
                             if (player.isOnline())
                             {
                                 SmiteCommand.zap(player, Bukkit.getConsoleSender(), filter.getReason());
-                                notifyAdmins(mmDeserialize("<red>Player has triggered the book filter | Content: '<message>'",
-                                        Placeholder.unparsed("message", text)));
+                                notifyAdmins(mmDeserialize("<red>Player has triggered the anvil filter | Content: '<message>'",
+                                        Placeholder.unparsed("message", name)));
                                 break;
                             }
                         }
@@ -222,15 +306,15 @@ public class TextFilterListener extends KoolListener
                             player.kick(ban.getKickMessage(), PlayerKickEvent.Cause.BANNED);
                             Bukkit.getOnlinePlayers().stream().filter(suspect -> FUtil.getIp(player).equalsIgnoreCase(FUtil.getIp(player))).forEach(suspect ->
                                     player.kick(ban.getKickMessage()));
-                            notifyAdmins(mmDeserialize("<red>Player has triggered the book filter | Content: '<message>'",
-                                    Placeholder.unparsed("message", text)));
+                            notifyAdmins(mmDeserialize("<red>Player has triggered the anvil filter | Content: '<message>'",
+                                    Placeholder.unparsed("message", name)));
                             break;
                         }
                         case LOG:
                         {
-                            FLog.warning(filter.getReason(), player.getName(), text);
-                            notifyAdmins(mmDeserialize("<red>Player has triggered the book filter | Content: '<message>'",
-                                    Placeholder.unparsed("message", text)));
+                            FLog.warning(filter.getReason(), player.getName(), name);
+                            notifyAdmins(mmDeserialize("<red>Player has triggered the anvil filter | Content: '<message>'",
+                                    Placeholder.unparsed("message", name)));
                             break;
                         }
                         case MUTE:
@@ -250,8 +334,8 @@ public class TextFilterListener extends KoolListener
                                         .type("MUTE")
                                         .build());
                             }
-                            notifyAdmins(mmDeserialize("<red>Player has triggered the book filter | Content: '<message>'",
-                                    Placeholder.unparsed("message", text)));
+                            notifyAdmins(mmDeserialize("<red>Player has triggered the anvil filter | Content: '<message>'",
+                                    Placeholder.unparsed("message", name)));
                         }
                         default:
                         {
@@ -261,92 +345,6 @@ public class TextFilterListener extends KoolListener
                 }, filter.getDelay());
             });
         }
-    }
-
-    @EventHandler
-    public void onAnvilPrepare(PrepareAnvilEvent event)
-    {
-        if (!(event.getView().getPlayer() instanceof Player player)) return;
-        if (event.getResult() == null || !event.getResult().hasItemMeta()) return;
-        if (!event.getResult().getItemMeta().hasDisplayName()) return;
-
-        final String name = FUtil.plainText(event.getResult().getItemMeta().displayName());
-        getFilterEntryIfApplicable(player, name).ifPresent(filter ->
-        {
-            if (filter.isCancel())
-                event.setResult(null);
-
-            Bukkit.getScheduler().runTaskLater(plugin, () ->
-            {
-                switch (filter.getAction())
-                {
-                    case DOOM:
-                    {
-                        // Only doom them if they are online, otherwise we just fall back to just banning them
-                        if (player.isOnline())
-                        {
-                            DoomCommand.eviscerate(player, Bukkit.getConsoleSender(), filter.getReason());
-                            notifyAdmins(mmDeserialize("<red>Player has triggered the anvil filter | Content: '<message>'",
-                                    Placeholder.unparsed("message", name)));
-                            break;
-                        }
-                    }
-                    case SMITE:
-                    {
-                        if (player.isOnline())
-                        {
-                            SmiteCommand.zap(player, Bukkit.getConsoleSender(), filter.getReason());
-                            notifyAdmins(mmDeserialize("<red>Player has triggered the anvil filter | Content: '<message>'",
-                                    Placeholder.unparsed("message", name)));
-                            break;
-                        }
-                    }
-                    case BAN:
-                    {
-                        final Ban ban = Ban.fromPlayer(player, "KoolSMPCore Text Filter", filter.getReason(), TimeOffset.getOffset("1d"));
-                        plugin.getBanManager().addBan(ban);
-                        plugin.getRecordKeeper().recordPunishment(Punishment.fromBan(ban));
-                        player.kick(ban.getKickMessage(), PlayerKickEvent.Cause.BANNED);
-                        Bukkit.getOnlinePlayers().stream().filter(suspect -> FUtil.getIp(player).equalsIgnoreCase(FUtil.getIp(player))).forEach(suspect ->
-                                player.kick(ban.getKickMessage()));
-                        notifyAdmins(mmDeserialize("<red>Player has triggered the anvil filter | Content: '<message>'",
-                                Placeholder.unparsed("message", name)));
-                        break;
-                    }
-                    case LOG:
-                    {
-                        FLog.warning(filter.getReason(), player.getName(), name);
-                        notifyAdmins(mmDeserialize("<red>Player has triggered the anvil filter | Content: '<message>'",
-                                Placeholder.unparsed("message", name)));
-                        break;
-                    }
-                    case MUTE:
-                    {
-                        MuteManager muteManager = plugin.getMuteManager();
-
-                        if (!muteManager.isMuted(player))
-                        {
-                            muteManager.mute(player);
-                            FUtil.staffAction(Bukkit.getConsoleSender(), "Muted <player>",
-                                    Placeholder.unparsed("player", player.getName()));
-                            plugin.getRecordKeeper().recordPunishment(Punishment.builder()
-                                    .uuid(player.getUniqueId())
-                                    .name(player.getName())
-                                    .ip(player.isOnline() ? FUtil.getIp(player) : null)
-                                    .by(Bukkit.getConsoleSender().getName())
-                                    .type("MUTE")
-                                    .build());
-                        }
-                        notifyAdmins(mmDeserialize("<red>Player has triggered the anvil filter | Content: '<message>'",
-                                Placeholder.unparsed("message", name)));
-                    }
-                    default:
-                    {
-                        // Do nothing
-                    }
-                }
-            }, filter.getDelay());
-        });
     }
 
     @EventHandler
