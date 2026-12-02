@@ -1,7 +1,6 @@
 package eu.koolfreedom.listener.impl;
 
 import eu.koolfreedom.listener.KoolListener;
-import eu.koolfreedom.util.FUtil;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.HumanEntity;

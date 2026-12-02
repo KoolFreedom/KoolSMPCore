@@ -29,6 +29,10 @@ dependencies:
     DiscordSRV:
       load: BEFORE
       required: false
+    Hexalon:
+      load: BEFORE
+      required: false
+      join-classpath: true
 authors:
   - "gamingto12"
   - "0x7694C9"

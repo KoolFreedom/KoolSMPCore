@@ -184,6 +184,11 @@ public class KoolSMPCore extends JavaPlugin
             FLog.info("Using EssentialsXDiscord bridge.");
             discordBridge = new EssentialsXDiscordIntegration().register();
         }
+        else if (pluginManager.isPluginEnabled("Hexalon"))
+        {
+            FLog.info("Using Hexalon bridge");
+            discordBridge = new HexalonIntegration().register();
+        }
         else
         {
             discordBridge = Bukkit.getServicesManager().load(DiscordIntegration.class);
