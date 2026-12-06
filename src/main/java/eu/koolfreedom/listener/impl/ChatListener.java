@@ -75,11 +75,21 @@ public class ChatListener extends KoolListener
 		if (hasPing)
 		{
 			highlightedMessage.append(Component.text(message.substring(lastEnd), NamedTextColor.YELLOW));
+			final Component originalMessage = event.message();
 			final Component pingMessage = highlightedMessage.build();
 			event.message(pingMessage);
-			event.renderer((source, sourceDisplayName, ignoredMessage, viewer) -> sourceDisplayName
-					.append(Component.text(" -> ", NamedTextColor.DARK_GRAY))
-					.append(pingMessage));
+			event.renderer((source, sourceDisplayName, ignoredMessage, viewer) ->
+			{
+				if (viewer instanceof Player && pingedPlayers.contains(viewer))
+				{
+					return sourceDisplayName
+							.append(Component.text(" -> ", NamedTextColor.DARK_GRAY))
+							.append(pingMessage);
+				}
+				return sourceDisplayName
+						.append(Component.text(" -> ", NamedTextColor.DARK_GRAY))
+						.append(originalMessage);
+			});
 			Bukkit.getScheduler().runTask(plugin, () -> pingedPlayers.stream().filter(Player::isOnline)
 					.forEach(target -> target.playSound(target.getLocation(), Sound.BLOCK_NOTE_BLOCK_PLING, 1.0F, 1.0F)));
 		}
