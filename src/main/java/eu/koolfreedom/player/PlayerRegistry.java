@@ -9,6 +9,7 @@ import eu.koolfreedom.reporting.Report;
 import eu.koolfreedom.util.FLog;
 import org.bukkit.Bukkit;
 import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.configuration.MemoryConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -392,6 +393,11 @@ public class PlayerRegistry extends KoolListener
             while (rs.next())
             {
                 String handlers = rs.getString("handlers");
+                final MemoryConfiguration extra = new MemoryConfiguration();
+                final String discordMessageId = rs.getString("discord_message_id");
+                if (discordMessageId != null && !discordMessageId.isBlank())
+                    extra.set("discordMessageId", discordMessageId);
+
                 Report report = Report.builder()
                         .id(rs.getString("id"))
                         .reporter(UUID.fromString(rs.getString("reporter")))
@@ -403,6 +409,7 @@ public class PlayerRegistry extends KoolListener
                         .handlers(handlers != null && !handlers.isBlank()
                                 ? new ArrayList<>(Arrays.asList(handlers.split(",")))
                                 : new ArrayList<>())
+                        .additionalData(extra)
                         .build();
                 map.put(report.getId(), report);
             }
@@ -792,8 +799,8 @@ public class PlayerRegistry extends KoolListener
     private synchronized void saveReportSync(Report report)
     {
         try (PreparedStatement ps = connection.prepareStatement("""
-            INSERT OR REPLACE INTO reports (id, reporter, reported, reason, timestamp, status, last_note, handlers)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?)"""))
+            INSERT OR REPLACE INTO reports (id, reporter, reported, reason, timestamp, status, last_note, discord_message_id, handlers)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)"""))
         {
             ps.setString(1, report.getId());
             ps.setString(2, report.getReporter().toString());
@@ -802,7 +809,8 @@ public class PlayerRegistry extends KoolListener
             ps.setLong(5, report.getTimestamp());
             ps.setString(6, report.getStatus().name());
             ps.setString(7, report.getLastNote());
-            ps.setString(8, String.join(",", report.getHandlers()));
+            ps.setString(8, report.getAdditionalData().getString("discordMessageId"));
+            ps.setString(9, String.join(",", report.getHandlers()));
             ps.executeUpdate();
         }
         catch (SQLException e)

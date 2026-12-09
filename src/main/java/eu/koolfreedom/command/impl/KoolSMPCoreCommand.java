@@ -50,11 +50,11 @@ public class KoolSMPCoreCommand extends KoolCommand
                         plugin.getGroupManager().loadGroups();
                         plugin.getTextFilterListener().loadFilters();
                         plugin.resetAnnouncer();
-                        msg(sender(ctx), "<gray>Reloaded config");
+                        msg(sender(ctx), "<gray>Plugin successfully reloaded");
                     }
                     catch (Exception e)
                     {
-                        FLog.error("Could not reload configuration", e);
+                        FLog.error("The plugin failed to reload :(", e);
                     }
                 })))
                 .then(literal("update").executes(executes(ctx ->

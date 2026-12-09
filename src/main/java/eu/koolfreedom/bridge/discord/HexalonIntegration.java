@@ -56,6 +56,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Supplier;
 
 /** Hexalon Integration
  * <p>
@@ -261,7 +262,7 @@ public class HexalonIntegration implements DiscordIntegration<HexalonApi>
 
         return switch (event.getCustomId().toLowerCase())
         {
-            case "handled" -> requirePermission(event, member, "kfc.command.reports.handle", () ->
+            case "handled" -> requirePermission(event, member, "kfc.reports.handle", () ->
                     optionalReport.map(report ->
                     {
                         if (report.isResolved())
@@ -272,7 +273,7 @@ public class HexalonIntegration implements DiscordIntegration<HexalonApi>
                                     .contentOrNull("Unlinked report resolved by <@" + id + ">").build())
                             .then(ephemeral(event, "That report is no longer linked; marked as resolved."))));
 
-            case "invalid" -> requirePermission(event, member, "kfc.command.reports.close", () ->
+            case "invalid" -> requirePermission(event, member, "kfc.reports.close", () ->
                     optionalReport.map(report ->
                     {
                         if (report.isResolved())
@@ -282,7 +283,7 @@ public class HexalonIntegration implements DiscordIntegration<HexalonApi>
                     }).orElseGet(() -> message.delete().then(ephemeral(event,
                             "This report didn't have a message ID associated to it, so we deleted it."))));
 
-            case "purge" -> requirePermission(event, member, "kfc.command.reports.purge", () ->
+            case "purge" -> requirePermission(event, member, "kfc.reports.purge", () ->
                     optionalReport.map(report ->
                     {
                         KoolSMPCore.getInstance().getReportManager().deleteReportsByUuidAsync(userDisplay, name, id, report.getReporter());
@@ -290,7 +291,7 @@ public class HexalonIntegration implements DiscordIntegration<HexalonApi>
                     }).orElseGet(() -> message.delete().then(ephemeral(event,
                             "This report didn't have a message ID associated to it, so we couldn't delete every report this user filed."))));
 
-            case "reopen" -> requirePermission(event, member, "kfc.command.reports.reopen", () ->
+            case "reopen" -> requirePermission(event, member, "kfc.reports.reopen", () ->
                     optionalReport.map(report ->
                     {
                         if (!report.isResolved())
@@ -304,7 +305,7 @@ public class HexalonIntegration implements DiscordIntegration<HexalonApi>
     }
 
     private Mono<Void> requirePermission(ButtonInteractionEvent event, Member member, String permission,
-                                         java.util.function.Supplier<Mono<Void>> action)
+                                         Supplier<Mono<Void>> action)
     {
         if (lacksPermission(member.getId().asString(), permission))
             return ephemeral(event, "You don't have permission to do that.");
