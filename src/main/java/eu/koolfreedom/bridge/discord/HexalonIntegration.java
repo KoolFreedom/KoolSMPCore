@@ -6,7 +6,7 @@ import discord4j.core.event.domain.interaction.ButtonInteractionEvent;
 import discord4j.core.event.domain.message.MessageCreateEvent;
 import discord4j.core.object.component.ActionRow;
 import discord4j.core.object.component.Button;
-import discord4j.core.object.component.LayoutComponent;
+import discord4j.core.object.component.TopLevelMessageComponent;
 import discord4j.core.object.entity.Member;
 import discord4j.core.object.entity.Message;
 import discord4j.core.object.entity.Role;
@@ -35,6 +35,7 @@ import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 import net.kyori.adventure.text.minimessage.tag.resolver.Formatter;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.bukkit.Bukkit;
 import org.bukkit.NamespacedKey;
 import org.bukkit.OfflinePlayer;
@@ -85,7 +86,7 @@ public class HexalonIntegration implements DiscordIntegration<HexalonApi>
 
     public HexalonIntegration()
     {
-        this(discordId -> null);
+        this(discordId -> HexalonApi.get().links().uuid(Snowflake.of(discordId)).orElse(null));
     }
 
     public HexalonIntegration(LinkLookup links)
@@ -450,7 +451,7 @@ public class HexalonIntegration implements DiscordIntegration<HexalonApi>
         return embed.build();
     }
 
-    private List<LayoutComponent> createButtonsFromReport(Report report)
+    private List<TopLevelMessageComponent> createButtonsFromReport(Report report)
     {
         return List.of(report.isResolved()
                 ? ActionRow.of(Button.primary("reopen", "Re-open"))
@@ -475,7 +476,7 @@ public class HexalonIntegration implements DiscordIntegration<HexalonApi>
     private GroupManagement.Group getGroupFromRole(Role role)
     {
         final String roleId = role.getId().asString();
-        final int color = role.getColor().getRGB() & 0xFFFFFF;
+        final int color = role.getPrimaryColor().getRGB() & 0xFFFFFF;
 
         if (!roleMap.containsKey(roleId) || roleMap.get(roleId).getColor().value() != color
                 || !roleMap.get(roleId).getName().equalsIgnoreCase(role.getName()))
@@ -489,14 +490,14 @@ public class HexalonIntegration implements DiscordIntegration<HexalonApi>
     }
 
     /** The color of the highest role that has one, like Discord shows a member's name. */
-    private static net.kyori.adventure.text.minimessage.tag.resolver.TagResolver roleColorResolver(List<Role> roles)
+    private static TagResolver roleColorResolver(List<Role> roles)
     {
         final Optional<Role> coloured = roles.stream()
-                .filter(role -> (role.getColor().getRGB() & 0xFFFFFF) != 0)
+                .filter(role -> (role.getPrimaryColor().getRGB() & 0xFFFFFF) != 0)
                 .max(Comparator.comparingInt(Role::getRawPosition));
 
-        return coloured.<net.kyori.adventure.text.minimessage.tag.resolver.TagResolver>map(role ->
-                        Placeholder.styling("role_color", builder -> builder.color(TextColor.color(role.getColor().getRGB() & 0xFFFFFF))))
+        return coloured.<TagResolver>map(role ->
+                        Placeholder.styling("role_color", builder -> builder.color(TextColor.color(role.getPrimaryColor().getRGB() & 0xFFFFFF))))
                 .orElseGet(() -> Placeholder.styling("role_color", builder -> builder.color(NamedTextColor.WHITE)));
     }
 
@@ -509,7 +510,7 @@ public class HexalonIntegration implements DiscordIntegration<HexalonApi>
         return dash.append(Component.join(JoinConfiguration.separator(Component.newline().append(dash)),
                 roles.stream()
                         .sorted(Comparator.comparingInt(Role::getRawPosition).reversed())
-                        .map(role -> Component.text(role.getName()).color(TextColor.color(role.getColor().getRGB() & 0xFFFFFF)))
+                        .map(role -> Component.text(role.getName()).color(TextColor.color(role.getPrimaryColor().getRGB() & 0xFFFFFF)))
                         .toList()));
     }
 

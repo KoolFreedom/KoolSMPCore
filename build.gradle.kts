@@ -45,7 +45,7 @@ dependencies {
         exclude("org.bukkit", "bukkit")
     }
     implementation("com.github.retrooper:packetevents-spigot:2.14.0")
-    compileOnly("me.gamingto12:hexalon-api:1.4.1")
+    compileOnly("me.gamingto12:hexalon-api:1.5.0")
 
     // Utilities
     implementation("org.apache.commons:commons-lang3:3.18.0")
