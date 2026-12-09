@@ -471,6 +471,12 @@ public class HexalonIntegration implements DiscordIntegration<HexalonApi>
         if (!player.isOnline() && !player.hasPlayedBefore())
             return true;
 
+        // Online: ask Bukkit, which understands group children and op defaults (this is what /reports uses).
+        final Player online = player.getPlayer();
+        if (online != null)
+            return !online.hasPermission(permission);
+
+        // Offline: only what the permissions plugin has stored can be seen.
         return !KoolSMPCore.getInstance().getGroupManager().getVaultPermissions().playerHas(null, player, permission);
     }
 
