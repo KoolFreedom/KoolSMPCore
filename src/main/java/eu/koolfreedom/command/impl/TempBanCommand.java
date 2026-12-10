@@ -39,9 +39,15 @@ public class TempBanCommand extends KoolCommand
 
         if (durationArg != null)
         {
-            String dur = durationArg.toLowerCase();
+            final String dur = durationArg.toLowerCase();
             if (dur.equals("perm") || dur.equals("permanent"))
             {
+                if (!isConsole(sender))
+                {
+                    msg(sender, "<red>Only Executives can permanently ban players.");
+                    return;
+                }
+
                 duration = Long.MAX_VALUE;
             }
             else
@@ -79,8 +85,22 @@ public class TempBanCommand extends KoolCommand
             return;
         }
 
-        String displayName = target.getName() != null ? target.getName() : targetName;
-        FUtil.staffAction(sender, "Banned <player>", Placeholder.unparsed("player", displayName));
+        final String displayName = target.getName() != null ? target.getName() : targetName;
+        final String durationLabel = durationArg != null ? durationArg.toLowerCase() : "1d";
+        final String banReason = reason != null ? reason : "";
+        if (durationLabel.equals("permanent") || durationLabel.equals("perm"))
+        {
+            FUtil.staffAction(sender, "Permanently banning <target> for <yellow>'<reason>'",
+                    Placeholder.unparsed("target", displayName),
+                    Placeholder.unparsed("reason", banReason));
+        }
+        else
+        {
+            FUtil.staffAction(sender, "Temporarily banning <player> for <expiry> Reason: <yellow><reason>",
+                    Placeholder.unparsed("player", displayName),
+                    Placeholder.unparsed("expiry", ban.getDurationString()),
+                    Placeholder.unparsed("reason", banReason));
+        }
         plugin.getRecordKeeper().recordPunishment(Punishment.fromBan(ban));
 
         if (target instanceof Player online)
