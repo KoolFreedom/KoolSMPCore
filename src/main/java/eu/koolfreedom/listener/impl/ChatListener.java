@@ -2,6 +2,7 @@ package eu.koolfreedom.listener.impl;
 
 import eu.koolfreedom.listener.KoolListener;
 import io.papermc.paper.event.player.AsyncChatEvent;
+import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
@@ -36,7 +37,7 @@ public class ChatListener extends KoolListener
 				"(?iu)(?<![\\p{L}\\p{N}_])(?:@(?<special>everyone|here)|@?(?<name>" + playerNames + "))(?![\\p{L}\\p{N}_])");
 		final Matcher matcher = mentionPattern.matcher(message);
 		final var highlightedMessage = Component.text();
-		final Set<Player> pingedPlayers = new LinkedHashSet<>();
+		final Set<UUID> pingedPlayerIds = new LinkedHashSet<>();
 		final boolean canPingEveryone = player.hasPermission("kfc.ping_everyone");
 		int lastEnd = 0;
 		boolean hasPing = false;
@@ -48,13 +49,9 @@ public class ChatListener extends KoolListener
 					? playersByName.get(matcher.group("name").toLowerCase(Locale.ROOT))
 					: null;
 			if (special != null && !canPingEveryone)
-			{
 				continue;
-			}
 			if (special == null && target == null)
-			{
 				continue;
-			}
 
 			highlightedMessage.append(Component.text(message.substring(lastEnd, matcher.start()), NamedTextColor.YELLOW));
 			final String renderedMention = special == null ? "@" + target.getName() : matcher.group();
@@ -63,13 +60,9 @@ public class ChatListener extends KoolListener
 			hasPing = true;
 
 			if (special != null)
-			{
-				pingedPlayers.addAll(onlinePlayers);
-			}
+				onlinePlayers.stream().map(Player::getUniqueId).forEach(pingedPlayerIds::add);
 			else
-			{
-				pingedPlayers.add(target);
-			}
+				pingedPlayerIds.add(target.getUniqueId());
 		}
 
 		if (hasPing)
@@ -77,17 +70,28 @@ public class ChatListener extends KoolListener
 			highlightedMessage.append(Component.text(message.substring(lastEnd), NamedTextColor.YELLOW));
 			final Component pingMessage = highlightedMessage.build();
 			final Component plainMessage = Component.text(message, NamedTextColor.WHITE);
-			event.message(pingMessage);
-			event.renderer((source, sourceDisplayName, ignoredMessage, viewer) ->
+			final Set<UUID> highlightedPlayerIds = new HashSet<>(pingedPlayerIds);
+			highlightedPlayerIds.remove(player.getUniqueId());
+			final Set<Audience> viewers = new HashSet<>(event.viewers());
+			final Component chatPrefix = player.displayName()
+					.append(Component.text(" -> ", NamedTextColor.DARK_GRAY));
+			event.setCancelled(true);
+			Bukkit.getScheduler().runTask(plugin, () ->
 			{
-				final Component renderedMessage = !source.equals(viewer) && pingedPlayers.contains(viewer)
-						? pingMessage
-						: plainMessage;
-				return sourceDisplayName.append(Component.text(" -> ", NamedTextColor.DARK_GRAY))
-						.append(renderedMessage);
+				for (Audience viewer : viewers)
+				{
+					final Component renderedMessage = viewer instanceof Player recipient
+							&& highlightedPlayerIds.contains(recipient.getUniqueId())
+							? pingMessage
+							: plainMessage;
+					viewer.sendMessage(chatPrefix.append(renderedMessage));
+				}
+				pingedPlayerIds.stream()
+						.map(Bukkit::getPlayer)
+						.filter(Objects::nonNull)
+						.filter(Player::isOnline)
+						.forEach(target -> target.playSound(target.getLocation(), Sound.BLOCK_NOTE_BLOCK_PLING, 1.0F, 1.0F));
 			});
-			Bukkit.getScheduler().runTask(plugin, () -> pingedPlayers.stream().filter(Player::isOnline)
-					.forEach(target -> target.playSound(target.getLocation(), Sound.BLOCK_NOTE_BLOCK_PLING, 1.0F, 1.0F)));
 		}
 	}
 }
