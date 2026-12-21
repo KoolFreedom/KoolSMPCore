@@ -4,7 +4,9 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import eu.koolfreedom.command.annotation.CommandParameters;
 import eu.koolfreedom.command.KoolCommand;
+import eu.koolfreedom.punishment.Punishment;
 import eu.koolfreedom.punishment.note.PlayerNote;
+import eu.koolfreedom.reporting.Report;
 import eu.koolfreedom.util.FUtil;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import net.kyori.adventure.text.Component;
@@ -26,6 +28,7 @@ import java.util.stream.Collectors;
 @CommandParameters(name = "seen", description = "Shows information about a player or IP", usage = "/seen <player|ip>")
 public class SeenCommand extends KoolCommand
 {
+    private static final int RECENT_PUNISHMENT_LIMIT = 5;
     private final DateTimeFormatter fmt = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss").withZone(ZoneId.systemDefault());
 
     @Override
@@ -39,13 +42,13 @@ public class SeenCommand extends KoolCommand
     {
         if (FUtil.isValidIP(input))
         {
-            List<OfflinePlayer> targets = FUtil.getOfflinePlayersByIp(input);
+            final List<OfflinePlayer> targets = FUtil.getOfflinePlayersByIp(input);
             if (targets.isEmpty())
             {
                 msg(sender, "<red>No players found with IP <white>" + input + "</white>.");
                 return;
             }
-            msg(sender, FUtil.miniMessage("<gold>Players with IP <white>" + input + "</white>:"));
+            msg(sender, "<gold>Players with IP <white>" + input + "</white>:");
             targets.forEach(p -> displayPlayer(sender, p, input));
             return;
         }
@@ -65,9 +68,9 @@ public class SeenCommand extends KoolCommand
 
     private void displayPlayer(CommandSender sender, OfflinePlayer target, String forcedIp)
     {
-        UUID uuid = target.getUniqueId();
-        String name = target.getName() != null ? target.getName() : uuid.toString();
-        msg(sender, FUtil.miniMessage("<red>Player Info: <gold>" + name + "</gold> <gray>(" + uuid + ")</gray>"));
+        final UUID uuid = target.getUniqueId();
+        final String name = target.getName() != null ? target.getName() : uuid.toString();
+        msg(sender, "<red>Player Info: <gold>" + name + "</gold> <gray>(" + uuid + ")</gray>");
 
         long first = target.getFirstPlayed();
         long last = target.getLastLogin();
@@ -78,9 +81,9 @@ public class SeenCommand extends KoolCommand
             played = ticks / 20L; // seconds
         } catch (Exception ignored) {}
 
-        String firstStr = first > 0 ? fmt.format(Instant.ofEpochMilli(first)) : "Unknown";
-        String lastStr = last > 0 ? fmt.format(Instant.ofEpochMilli(last)) : "Unknown";
-        String playStr = played > 0 ? formatDuration(played) : "Unknown";
+        final String firstStr = first > 0 ? fmt.format(Instant.ofEpochMilli(first)) : "Unknown";
+        final String lastStr = last > 0 ? fmt.format(Instant.ofEpochMilli(last)) : "Unknown";
+        final String playStr = played > 0 ? formatDuration(played) : "Unknown";
 
         msg(sender, "<gray>First Join: <red><first>",
                 Placeholder.unparsed("first", firstStr));
@@ -89,13 +92,7 @@ public class SeenCommand extends KoolCommand
         msg(sender, "<gray>Playtime: <red><playtime>",
                 Placeholder.unparsed("playtime", playStr));
 
-        String ip = forcedIp != null ? forcedIp : plugin.getAltManager().getLastIP(uuid).orElse("Cannot find IP");
-        List<String> alts = FUtil.getOfflinePlayersByIp(ip).stream()
-                .map(OfflinePlayer::getName)
-                .filter(n -> n != null && !n.equalsIgnoreCase(name))
-                .collect(Collectors.toList());
-
-        List<PlayerNote> notes = plugin.getNoteManager().getNotes(uuid);
+        final String ip = forcedIp != null ? forcedIp : plugin.getAltManager().getLastIP(uuid).orElse(null);
 
         boolean muted = plugin.getMuteManager() != null && plugin.getMuteManager().isMuted(target);
         boolean frozen = target.isOnline() && plugin.getFreezeManager() != null && plugin.getFreezeManager().isFrozen((Player) target);
@@ -105,38 +102,91 @@ public class SeenCommand extends KoolCommand
 
         if (sender.hasPermission("kfc.seen.viewip"))
         {
-            Component ipComp = Component.text(ip).clickEvent(ClickEvent.copyToClipboard(ip))
-                    .hoverEvent(Component.text("Click to copy IP"));
-            sender.sendMessage(FUtil.miniMessage("<gray>IP:</gray> ").append(ipComp));
-        }
-        else
-        {
-            msg(sender, FUtil.miniMessage("<gray>IP:</gray> <red>[Hidden]</red>"));
-        }
-
-        if (!alts.isEmpty())
-        {
-            msg(sender, FUtil.miniMessage("<gray>Alts:</gray> <red>" + String.join(", ", alts)));
-        }
-
-        if (!notes.isEmpty())
-        {
-            msg(sender, FUtil.miniMessage("<gray>Notes:</gray>"));
-            for (PlayerNote n : notes)
+            if (ip != null)
             {
-                msg(sender, FUtil.miniMessage("  <red>- [" + n.timestamp() + "] " + n.author() + ": " + n.message() + "</red>"));
+                final Component ipComp = Component.text(ip).clickEvent(ClickEvent.copyToClipboard(ip))
+                        .hoverEvent(Component.text("Click to copy IP"));
+                sender.sendMessage(FUtil.miniMessage("<gray>IP:</gray> ").append(ipComp));
+            }
+            else
+            {
+                msg(sender, "<gray>IP:</gray> <red>Unknown");
             }
         }
         else
         {
-            msg(sender, FUtil.miniMessage("<gray>Notes:</gray> <red>None"));
+            msg(sender, "<gray>IP:</gray> <red>[Hidden]</red>");
         }
 
-        String status = (muted ? "Muted" : "Not Muted") + ", " + (frozen ? "Frozen" : "Not Frozen");
-        msg(sender, FUtil.miniMessage("<gray>Muted/Frozen:</gray> <red>" + status + "</red>"));
-        msg(sender, FUtil.miniMessage("<gray>OP:</gray> <red>" + (opped ? "Yes" : "No") + "</red>"));
-        msg(sender, FUtil.miniMessage("<gray>Banned:</gray> <red>" + (banned ? "Yes" : "No") + "</red>"));
-        msg(sender, FUtil.miniMessage("<gray>Whitelisted:</gray> <red>" + (white ? "Yes" : "No") + "</red>"));
+        if (sender.hasPermission("kfc.alts") && ip != null)
+        {
+            final List<String> alts = FUtil.getOfflinePlayersByIp(ip).stream()
+                    .map(OfflinePlayer::getName)
+                    .filter(n -> n != null && !n.equalsIgnoreCase(name))
+                    .collect(Collectors.toList());
+            msg(sender, "<gray>Alts:</gray> <red><alts>",
+                    Placeholder.unparsed("alts", alts.isEmpty() ? "None" : String.join(", ", alts)));
+        }
+
+        if (sender.hasPermission("kfc.notes.view"))
+        {
+            final List<PlayerNote> notes = plugin.getNoteManager().getNotes(uuid);
+            if (!notes.isEmpty())
+            {
+                msg(sender, FUtil.miniMessage("<gray>Notes:</gray>"));
+                for (PlayerNote n : notes)
+                {
+                    msg(sender, "<gray>  - [<time>] <author>: <message>",
+                            Placeholder.unparsed("time", n.timestamp().toString()),
+                            Placeholder.unparsed("author", n.author()),
+                            Placeholder.unparsed("message", n.message()));
+                }
+            }
+            else
+            {
+                msg(sender, "<gray>Notes:</gray> <white>None");
+            }
+        }
+
+        final String status = (muted ? "Muted" : "Not Muted") + ", " + (frozen ? "Frozen" : "Not Frozen");
+        msg(sender, "<gray>Muted/Frozen:</gray> <red>" + status + "</red>");
+        msg(sender, "<gray>OP:</gray> <red>" + (opped ? "Yes" : "No") + "</red>");
+        msg(sender, "<gray>Banned:</gray> <red>" + (banned ? "Yes" : "No") + "</red>");
+        msg(sender, "<gray>Whitelisted:</gray> <red>" + (white ? "Yes" : "No") + "</red>");
+
+        if (sender.hasPermission("kfc.history"))
+        {
+            final List<Punishment> punishments = plugin.getRecordKeeper()
+                    .getPunishmentHistory(uuid.toString(), RECENT_PUNISHMENT_LIMIT).stream().toList();
+            msg(sender, "<gray>Recent punishments (up to <limit>): <white><count>",
+                    Placeholder.unparsed("limit", String.valueOf(RECENT_PUNISHMENT_LIMIT)),
+                    Placeholder.unparsed("count", String.valueOf(punishments.size())));
+            punishments.forEach(punishment -> msg(sender,
+                    "<dark_gray>• <yellow><type></yellow> <gray>by <white><staff></white> <dark_gray>| <gray><date> <dark_gray>| <gray><reason>",
+                    Placeholder.unparsed("type", valueOr(punishment.getType(), "UNKNOWN")),
+                    Placeholder.unparsed("staff", valueOr(punishment.getBy(), "Unknown")),
+                    Placeholder.unparsed("date", fmt.format(Instant.ofEpochMilli(punishment.getIssued()))),
+                    Placeholder.unparsed("reason", valueOr(punishment.getReason(), "No reason provided"))));
+        }
+
+        if (sender.hasPermission("kfc.reports"))
+        {
+            final List<Report> reports = plugin.getReportManager().getReports(true);
+            final long received = reports.stream().filter(report -> report.getReported().equals(uuid)).count();
+            final long unresolvedReceived = reports.stream()
+                    .filter(report -> report.getReported().equals(uuid) && !report.isResolved())
+                    .count();
+            final long filed = reports.stream().filter(report -> report.getReporter().equals(uuid)).count();
+            msg(sender, "<gray>Reports:</gray> <white><received> received (<unresolved> unresolved), <filed> filed",
+                    Placeholder.unparsed("received", String.valueOf(received)),
+                    Placeholder.unparsed("unresolved", String.valueOf(unresolvedReceived)),
+                    Placeholder.unparsed("filed", String.valueOf(filed)));
+        }
+    }
+
+    private String valueOr(String value, String fallback)
+    {
+        return value == null || value.isBlank() ? fallback : value;
     }
 
     private String formatDuration(long totalSeconds)
