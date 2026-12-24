@@ -16,6 +16,7 @@ public class CheckBanCommand extends KoolCommand
     public void build(LiteralArgumentBuilder<CommandSourceStack> root)
     {
         root.then(argument("target", StringArgumentType.word())
+                .suggests(KoolCommand::suggestBannedNames)
                 .executes(executes(ctx -> check(sender(ctx), StringArgumentType.getString(ctx, "target")))));
     }
 

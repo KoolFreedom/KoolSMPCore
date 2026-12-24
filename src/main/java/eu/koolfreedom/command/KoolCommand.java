@@ -6,6 +6,8 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.suggestion.Suggestions;
+import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import eu.koolfreedom.KoolSMPCore;
 import eu.koolfreedom.command.annotation.CommandParameters;
 import eu.koolfreedom.util.FLog;
@@ -17,12 +19,15 @@ import lombok.Getter;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
+import org.bukkit.Bukkit;
+import org.bukkit.OfflinePlayer;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.ConsoleCommandSender;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
+import java.util.concurrent.CompletableFuture;
 
 /**
  * <h1>KoolCommand</h1>
@@ -145,6 +150,35 @@ public abstract class KoolCommand
 	protected static Player player(CommandContext<CommandSourceStack> ctx, String argName) throws CommandSyntaxException
 	{
 		return ctx.getArgument(argName, PlayerSelectorArgumentResolver.class).resolve(ctx.getSource()).getFirst();
+	}
+
+	/**
+	 * Suggests online players for a word() argument that also accepts offline names. Suggestions are only hints: when
+	 * nothing matches what's been typed, the list is empty and the word is still accepted by Brigadier, so the
+	 * command can resolve it as an OfflinePlayer itself. Vanished players are hidden from senders who can't see them.
+	 */
+	protected static CompletableFuture<Suggestions> suggestOnlinePlayerNames(CommandContext<CommandSourceStack> ctx, SuggestionsBuilder builder)
+	{
+		final CommandSender sender = ctx.getSource().getSender();
+		final String typed = builder.getRemainingLowerCase();
+
+		for (final Player player : Bukkit.getOnlinePlayers())
+		{
+			if (sender instanceof Player viewer && !viewer.canSee(player)) continue;
+			if (player.getName().toLowerCase(Locale.ROOT).startsWith(typed)) builder.suggest(player.getName());
+		}
+		return builder.buildFuture();
+	}
+
+	protected static CompletableFuture<Suggestions> suggestBannedNames(CommandContext<CommandSourceStack> ctx, SuggestionsBuilder builder)
+	{
+		final boolean console = ctx.getSource().getSender() instanceof ConsoleCommandSender;
+		final String typed = builder.getRemainingLowerCase();
+
+		plugin.getBanManager().getBannedNames(console).stream()
+				.filter(name -> name.toLowerCase(Locale.ROOT).startsWith(typed))
+				.forEach(builder::suggest);
+		return builder.buildFuture();
 	}
 
 	protected static CommandSender sender(CommandContext<CommandSourceStack> ctx)

@@ -29,14 +29,17 @@ public class NoteCommand extends KoolCommand
     public void build(LiteralArgumentBuilder<CommandSourceStack> root)
     {
         root.then(literal("add").then(argument("target", StringArgumentType.word())
+                        .suggests(KoolCommand::suggestOnlinePlayerNames)
                         .then(argument("message", StringArgumentType.greedyString())
                                 .executes(executes(ctx -> add(sender(ctx), StringArgumentType.getString(ctx, "target"),
                                         StringArgumentType.getString(ctx, "message")))))))
                 .then(literal("remove").then(argument("target", StringArgumentType.word())
+                        .suggests(KoolCommand::suggestOnlinePlayerNames)
                         .then(argument("index", IntegerArgumentType.integer(1))
                                 .executes(executes(ctx -> remove(sender(ctx), StringArgumentType.getString(ctx, "target"),
                                         IntegerArgumentType.getInteger(ctx, "index")))))))
                 .then(literal("view").then(argument("target", StringArgumentType.word())
+                        .suggests(KoolCommand::suggestOnlinePlayerNames)
                         .executes(executes(ctx -> view(sender(ctx), StringArgumentType.getString(ctx, "target"))))));
     }
 

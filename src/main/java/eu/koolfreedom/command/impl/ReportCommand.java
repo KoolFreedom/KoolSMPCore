@@ -20,6 +20,7 @@ public class ReportCommand extends KoolCommand
     public void build(LiteralArgumentBuilder<CommandSourceStack> root)
     {
         root.then(argument("target", StringArgumentType.word())
+                .suggests(KoolCommand::suggestOnlinePlayerNames)
                 .then(argument("reason", StringArgumentType.greedyString())
                         .executes(executes(ctx -> report(sender(ctx), playerSender(ctx),
                                 StringArgumentType.getString(ctx, "target"),

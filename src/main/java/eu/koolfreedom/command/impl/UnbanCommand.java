@@ -22,6 +22,7 @@ public class UnbanCommand extends KoolCommand
     public void build(LiteralArgumentBuilder<CommandSourceStack> root)
     {
         root.then(argument("target", StringArgumentType.word())
+                .suggests(KoolCommand::suggestBannedNames)
                 .executes(executes(ctx -> unban(sender(ctx), StringArgumentType.getString(ctx, "target")))));
     }
 

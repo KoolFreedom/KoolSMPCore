@@ -76,6 +76,16 @@ public class BanManager extends KoolListener
 				.sorted(Comparator.comparingLong(Ban::getId).reversed())
 				.toList();
 	}
+	public List<String> getBannedNames(boolean includePermanent)
+	{
+		return banMap.values().stream()
+				.filter(ban -> !ban.isExpired())
+				.filter(ban -> includePermanent || ban.canExpire())
+				.map(Ban::getName)
+				.filter(Objects::nonNull)
+				.distinct()
+				.toList();
+	}
 
 	/**
 	 * Adds a ban. Returns false if a permanent ban already exists and the new ban is temporary.

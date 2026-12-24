@@ -35,6 +35,7 @@ public class SeenCommand extends KoolCommand
     public void build(LiteralArgumentBuilder<CommandSourceStack> root)
     {
         root.then(argument("target", StringArgumentType.word())
+                .suggests(KoolCommand::suggestOnlinePlayerNames)
                 .executes(executes(ctx -> seen(sender(ctx), StringArgumentType.getString(ctx, "target")))));
     }
 

@@ -23,6 +23,7 @@ public class BanCommand extends KoolCommand
     public void build(LiteralArgumentBuilder<CommandSourceStack> root)
     {
         root.then(argument("target", StringArgumentType.word())
+                .suggests(KoolCommand::suggestOnlinePlayerNames)
                 .executes(executes(ctx -> ban(sender(ctx), StringArgumentType.getString(ctx, "target"), null)))
                 .then(argument("reason", StringArgumentType.greedyString())
                         .executes(executes(ctx -> ban(sender(ctx), StringArgumentType.getString(ctx, "target"),

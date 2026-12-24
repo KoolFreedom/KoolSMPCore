@@ -39,6 +39,7 @@ public class OrbitCommand extends KoolCommand implements Listener
         // Target stays a free-typed word rather than ArgumentTypes.player() - orbiting has to keep working (and
         // "stop" has to keep working) on players who are already in orbitMap but have since gone offline.
         root.then(argument("target", StringArgumentType.word())
+                .suggests(KoolCommand::suggestOnlinePlayerNames)
                 .executes(executes(ctx -> startOrbit(sender(ctx), StringArgumentType.getString(ctx, "target"), 100)))
                 .then(literal("stop").executes(executes(ctx -> stopOrbit(sender(ctx), StringArgumentType.getString(ctx, "target")))))
                 .then(argument("strength", IntegerArgumentType.integer(1))

@@ -23,6 +23,7 @@ public class TempBanCommand extends KoolCommand
     public void build(LiteralArgumentBuilder<CommandSourceStack> root)
     {
         root.then(argument("target", StringArgumentType.word())
+                .suggests(KoolCommand::suggestOnlinePlayerNames)
                 .executes(executes(ctx -> tempBan(sender(ctx), StringArgumentType.getString(ctx, "target"), null, null)))
                 .then(argument("duration", StringArgumentType.word())
                         .executes(executes(ctx -> tempBan(sender(ctx), StringArgumentType.getString(ctx, "target"),

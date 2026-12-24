@@ -27,6 +27,7 @@ public class HistoryCommand extends KoolCommand
     public void build(LiteralArgumentBuilder<CommandSourceStack> root)
     {
         root.then(argument("target", StringArgumentType.word())
+                .suggests(KoolCommand::suggestOnlinePlayerNames)
                 .executes(executes(ctx -> showHistory(sender(ctx), StringArgumentType.getString(ctx, "target"), DEFAULT_LIMIT)))
                 .then(argument("limit", IntegerArgumentType.integer(1, MAX_LIMIT))
                         .executes(executes(ctx -> showHistory(sender(ctx), StringArgumentType.getString(ctx, "target"),

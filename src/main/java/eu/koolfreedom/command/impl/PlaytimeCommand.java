@@ -20,6 +20,7 @@ public class PlaytimeCommand extends KoolCommand
     {
         root.executes(executes(ctx -> playtime(sender(ctx), playerSender(ctx), null)))
                 .then(argument("target", StringArgumentType.word())
+                        .suggests(KoolCommand::suggestOnlinePlayerNames)
                         .executes(executes(ctx -> playtime(sender(ctx), playerSender(ctx),
                                 StringArgumentType.getString(ctx, "target")))));
     }
