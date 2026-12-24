@@ -37,7 +37,7 @@ announcer:
 
 
 # Admin Info
-# This applies to the /admininfo command in case the server owner / manager wants to configure a different message
+# This is used in the "/admininfo" command. Replace this with your own application guidelines/links.
 admininfo:
   - "<red>This is a placeholder message, fill this config section with whatever you want."
 
@@ -120,6 +120,10 @@ formats:
 #                         EssentialsXDiscord's configuration. With message-types, just give a value matching the entry
 #                         name. Once saved, restart the server for the changes to take effect. The plugin will start
 #                         forwarding admin chat messages to their respective channels.
+#
+#   - Hexalon: Add entries for "adminchat" and "reports" in channels section of Hexalon's config, then
+#              reload the plugin with /hexalon reload. The plugin will start forwarding messages from
+#              admin chat and reports to their respective channels.
 #
 # This section allows you to fine-tune some of the smaller behavioral details like
 discord:
