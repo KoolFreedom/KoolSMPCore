@@ -45,7 +45,7 @@ public class TempBanCommand extends KoolCommand
             {
                 if (!isConsole(sender))
                 {
-                    msg(sender, "<red>Only Executives can permanently ban players.");
+                    msg(sender, "<red>Permanent bans can only be done from the server console.");
                     return;
                 }
 
@@ -66,9 +66,9 @@ public class TempBanCommand extends KoolCommand
             duration = TimeOffset.getOffset("1d");
         }
 
-        OfflinePlayer target = Bukkit.getOfflinePlayer(targetName);
+        final OfflinePlayer target = Bukkit.getOfflinePlayer(targetName);
 
-        Ban ban;
+        final Ban ban;
         if (!target.isOnline() && !target.hasPlayedBefore())
         {
             // Pre-emptive ban — player has never joined, ban by username only
@@ -91,13 +91,13 @@ public class TempBanCommand extends KoolCommand
         final String banReason = reason != null ? reason : "";
         if (durationLabel.equals("permanent") || durationLabel.equals("perm"))
         {
-            FUtil.staffAction(sender, "Permanently banning <target> for <yellow>'<reason>'",
+            FUtil.staffAction(sender, "Permanently banning <target>",
                     Placeholder.unparsed("target", displayName),
                     Placeholder.unparsed("reason", banReason));
         }
         else
         {
-            FUtil.staffAction(sender, "Temporarily banning <player> for <expiry> Reason: <yellow><reason>",
+            FUtil.staffAction(sender, "Temporarily banning <player> for <expiry>",
                     Placeholder.unparsed("player", displayName),
                     Placeholder.unparsed("expiry", ban.getDurationString()),
                     Placeholder.unparsed("reason", banReason));
