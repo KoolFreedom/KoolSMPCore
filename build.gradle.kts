@@ -29,23 +29,23 @@ dependencies {
     compileOnly("io.papermc.paper:paper-api:26.3.build.+")
 
     // Plugin integrations
-    compileOnly("net.essentialsx:EssentialsX:2.21.1") {
+    compileOnly("net.essentialsx:EssentialsX:2.21.2") {
         exclude("org.spigotmc", "spigot-api")
         exclude("org.bukkit", "bukkit")
     }
-    compileOnly("net.essentialsx:EssentialsXDiscord:2.21.1") {
+    compileOnly("net.essentialsx:EssentialsXDiscord:2.21.2") {
         exclude("org.spigotmc", "spigot-api")
     }
-    compileOnly("net.essentialsx:EssentialsXDiscordLink:2.21.1") {
+    compileOnly("net.essentialsx:EssentialsXDiscordLink:2.21.2") {
         exclude("org.spigotmc", "spigot-api")
     }
     compileOnly("com.github.LeonMangler:SuperVanish:6.2.18-3")
-    compileOnly("net.luckperms:api:5.4")
+    compileOnly("net.luckperms:api:5.5")
     compileOnly("com.github.MilkBowl:VaultAPI:1.7.1") {
         exclude("org.bukkit", "bukkit")
     }
-    implementation("com.github.retrooper:packetevents-spigot:2.14.0")
-    compileOnly("me.gamingto12:hexalon-api:1.5.0")
+    implementation("com.github.retrooper:packetevents-spigot:2.15.1")
+    compileOnly("me.gamingto12:hexalon-api:1.5.6-dev.20261223.1")
 
     // Utilities
     implementation("org.apache.commons:commons-lang3:3.18.0")
@@ -55,7 +55,7 @@ dependencies {
     implementation("org.reflections:reflections:0.10.2")
 
     // Integrations
-    compileOnly("com.discordsrv:discordsrv:1.30.5")
+    compileOnly("com.discordsrv:discordsrv:1.30.6")
     compileOnly("net.dv8tion:JDA:5.6.1") {
         exclude(group = "org.slf4j")
     }

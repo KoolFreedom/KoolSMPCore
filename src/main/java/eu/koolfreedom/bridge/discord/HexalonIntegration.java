@@ -45,18 +45,6 @@ import java.util.*;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Supplier;
 
-/** Hexalon Integration
- * <p>
- *     Hooks into the Hexalon API provided by {@link me.gamingto12.api.HexalonApi} and {@link me.gamingto12.api.HexalonApiProvider}
- * </p>
- *
- * To link separate channels to this integration, go into your Hexalon {@code config.yml} file under the {@code discord.channels} section
- *    and provide it with these values:
- * <p>
- *    broadcasts: "id" # Required if you want everything that calls FUtil.broadcast() or staffAction() to be sent to Discord
- *    adminchat: "id" # Required for AdminChat
- *    reports: "id" # Required for reports
- */
 @SuppressWarnings("unused")
 public class HexalonIntegration implements DiscordIntegration<HexalonApi>
 {
